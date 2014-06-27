@@ -6,7 +6,7 @@
 
 	<div class="sixteen floated page-title">
 
-		<h2><?php echo $this->tendoo->getTitle();?> | <span><?php if(strlen($this->pageDescription) > 0) : echo word_limiter($this->pageDescription,20);endif;?></span></h2>
+		<h2><?php echo get_page('title');?> | <span><?php if(strlen($this->pageDescription) > 0) : echo word_limiter($this->pageDescription,20);endif;?></span></h2>
 
 		<!--<nav id="breadcrumbs">
 			<ul>

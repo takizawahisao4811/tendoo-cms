@@ -14,7 +14,7 @@
 		<!-- Copyrights -->
 		<div class="eight columns">
 			<div class="copyright">
-				© Designed by Nevia for <?php echo $this->tendoo->getVersion();?>
+				© Designed by Nevia for <?php echo get('core_version');?>
 			</div>
 		</div>
 
