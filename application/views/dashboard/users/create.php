@@ -10,6 +10,15 @@ $this->gui->col_width( 1 , 2 );
 $this->gui->add_meta( array(
 	'col_id'	=>	1,
 	'namespace'	=>	'create_user',
+	'gui_saver'	=>	true,
+	'custom'	=>	array(
+		'action'	=>	false
+	),
+	'footer'	=>	array(
+		'submit'	=>	array(
+			'label'	=>	__( 'Create User' )
+		)
+	)
 ) );
 
 // User name
@@ -33,7 +42,7 @@ $this->gui->add_item( array(
 // user password
 
 $this->gui->add_item( array(
-	'type'			=>	'text',
+	'type'			=>	'password',
 	'label'			=>	__( 'Password' ),
 	'name'			=>	'password',
 	'description'	=>	__( 'Descrption' )
@@ -42,9 +51,9 @@ $this->gui->add_item( array(
 // user password config
 
 $this->gui->add_item( array(
-	'type'			=>	'text',
+	'type'			=>	'password',
 	'label'			=>	__( 'Confirm' ),
-	'name'			=>	'config',
+	'name'			=>	'confirm',
 	'description'	=>	__( 'Descrption' )
 ) , 'create_user' , 1 );
 
@@ -53,7 +62,7 @@ $this->gui->add_item( array(
 $this->gui->add_item( array(
 	'type'			=>	'select',
 	'label'			=>	__( 'Activate user ?' ),
-	'name'			=>	'username',
+	'name'			=>	'activate',
 	'options'		=>	array(
 		'no'		=>	__( 'No' ),
 		'yes'		=>	__( 'Yes' )
@@ -62,25 +71,28 @@ $this->gui->add_item( array(
 
 // add to a group
 
-// Group is choosed automatically 
-// Give a privilege
+$groups_array	=	array();
 
-$privilege_array	=	array();
-
-foreach( $privileges->result_array() as $privilege )
+foreach( $groups->result_array() as $group )
 {
-	$privilege_array[ riake( 'privilege_id' , $privilege ) ] = riake( 'privilege_name' , $privilege );
+	$groups_array[ riake( 'group_id' , $group ) ] = riake( 'group_name' , $group );
 }
 
 $this->gui->add_item( array(
 	'type'			=>	'select',
-	'label'			=>	__( 'Add a privilege' ),
+	'label'			=>	__( 'Add to a group' ),
 	'name'			=>	'userprivilege',
-	'options'		=>	$privilege_array
+	'options'		=>	$groups_array
 ) , 'create_user' , 1 );
 
 // load custom field for user creatin
 
-$this->events->do_action( 'load_users_custom_fields' );
+$this->events->do_action( 'load_users_custom_fields' , array(
+	'mode'			=>	'create', 
+	'groups'		=>	$groups_array,
+	'meta_namespace'=>	'create_user',
+	'col_id'		=>	1,
+	'gui'			=>	$this->gui
+) );
 
 $this->gui->output();
