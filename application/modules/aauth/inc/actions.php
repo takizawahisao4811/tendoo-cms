@@ -3,17 +3,48 @@ class aauth_action extends CI_model
 {
 	function __construct()
 	{
+		parent::__construct();
+		$this->load->model( 'Users_model' , 'user' );
 		$this->events->add_action( 'do_register_user' , array( $this , 'register_user' ) );	
 		$this->events->add_action( 'do_send_recovery' , array( $this , 'change_auth_settings' ) );
 		$this->events->add_action( 'do_send_recovery' , array( $this , 'recovery_email' ) );
 		$this->events->add_action( 'do_login' , array ( $this , 'tendoo_login' ) );
+		$this->events->add_action( 'do_reset_user' , array( $this , 'do_reset_user' ) );
+		$this->events->add_action( 'do_verify_user' , array( $this , 'do_verify_user' ) );
+	}
+	function do_verify_user( $user_id , $ver_code )
+	{
+		$user	=	$this->users->auth->get_user( $user_id );
+		if( $user )
+		{
+			if( $this->users->auth->verify_user( $user_id , $ver_code) )
+			{
+				redirect( array( 'sign-in?notice=account-activated' ) );
+			}
+			redirect( array( 'sign-in?notice=error-occured' ) );
+		} 		
+		redirect( array( 'sign-in?notice=unknow-user' ) );
+	}
+	function do_reset_user( $user_id , $ver_code )
+	{		
+		$user	=	$this->users->auth->get_user( $user_id );
+		if( $user )
+		{
+			if( $this->users->auth->reset_password( $user_id , $ver_code) )
+			{
+				redirect( array( 'sign-in?notice=new-password-created' ) );
+			}
+			redirect( array( 'sign-in?notice=error-occured' ) );
+		} 		
+		redirect( array( 'sign-in?notice=unknow-user' ) );
 	}
 	function register_user()
 	{
 		$exec	=	$this->users->create( 
 			$this->input->post( 'email' ), 
 			$this->input->post( 'password' ),
-			$this->input->post( 'username' )
+			$this->input->post( 'username' ),
+			'subscriber'
 		);
 		
 		if( $exec === 'user-created' )
@@ -26,13 +57,12 @@ class aauth_action extends CI_model
 	function recovery_email()
 	{
 			// Send Recovery
-			$exec 	=	$this->user->send_recovery_email( $this->input->post( 'user_email' ) );
-			
-			if( $exec === 'recovery-email-send' )
+			if( $this->user->auth->user_exsist_by_email( $this->input->post( 'user_email' ) ) )
 			{
-				redirect( array( 'sign-in?notice=' . $exec ) );
+				$this->user->auth->remind_password( $this->input->post( 'user_email' ) );
+				redirect( array( 'sign-in?notice=recovery-email-send' ) );
 			}
-			$this->notice->push_notice( $this->lang->line( $exec ) );
+			$this->notice->push_notice( $this->lang->line( 'unknow-user' ) );
 	}
 	
 	/**

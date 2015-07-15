@@ -1,4 +1,4 @@
-	<?php 
+<?php 
 class auth_module_class extends CI_model
 {
 	function __construct()

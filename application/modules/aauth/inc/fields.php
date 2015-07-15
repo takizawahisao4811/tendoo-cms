@@ -11,6 +11,22 @@ class aauth_fields extends CI_model
 		$this->events->add_action( 'displays_public_errors' , array( $this , 'public_errors' ) );
 		$this->events->add_action( 'displays_dashboard_errors' , array( $this , 'displays_dashboard_errors' ) );
 		$this->events->add_filter( 'custom_user_meta' , array( $this , 'custom_user_meta' ) , 10 , 1 );
+		$this->events->add_filter( 'recovery_fields' , array( $this , 'recovery_fields' ) );
+	}
+	function recovery_fields()
+	{
+		ob_start();
+		?>
+      <?php echo tendoo_info( __( 'Please provide your user email in order to get recovery email' ) );?>
+      <div class="input-group">
+        <span class="input-group-addon" id="basic-addon1"><?php _e( 'User email or Pseudo' );?></span>
+        <input type="text" class="form-control" placeholder="<?php _e( 'User email or Pseudo' );?>" aria-describedby="basic-addon1" name="user_email">
+        <span class="input-group-btn">
+          <button class="btn btn-default" type="submit"><?php _e( 'Get recovery Email' );?></button>
+        </span>
+      </div>
+      <?php
+		return ob_get_clean();
 	}
 	function installation_fields( $fields )
 	{
